@@ -147,3 +147,71 @@ diff -U 10 -r zlib-1.2.8/CMakeLists.txt mods/zlib-1.2.8/CMakeLists.txt
 +#    target_link_libraries(minigzip64 zlib)
 +#    set_target_properties(minigzip64 PROPERTIES COMPILE_FLAGS "-D_FILE_OFFSET_BITS=64")
 +#endif()
+
+--- zutil.h	2013-03-24 22:47:59
++++ 1/zutil.h	2025-11-21 20:23:33
+@@ -111,63 +111,38 @@
+ #  define OS_CODE  0x05
+ #endif
+
+ #ifdef OS2
+ #  define OS_CODE  0x06
+ #  if defined(M_I86) && !defined(Z_SOLO)
+ #    include <malloc.h>
+ #  endif
+ #endif
+
+-#if defined(MACOS) || defined(TARGET_OS_MAC)
++#if defined(MACOS)
+ #  define OS_CODE  0x07
+-#  ifndef Z_SOLO
+-#    if defined(__MWERKS__) && __dest_os != __be_os && __dest_os != __win32_os
+-#      include <unix.h> /* for fdopen */
+-#    else
+-#      ifndef fdopen
+-#        define fdopen(fd,mode) NULL /* No fdopen() */
+-#      endif
+-#    endif
+-#  endif
+ #endif
+
+ #ifdef TOPS20
+ #  define OS_CODE  0x0a
+ #endif
+
+ #ifdef WIN32
+ #  ifndef __CYGWIN__  /* Cygwin is Unix, not Win32 */
+ #    define OS_CODE  0x0b
+ #  endif
+ #endif
+
+ #ifdef __50SERIES /* Prime/PRIMOS */
+ #  define OS_CODE  0x0f
+ #endif
+
+-#if defined(_BEOS_) || defined(RISCOS)
+-#  define fdopen(fd,mode) NULL /* No fdopen() */
+-#endif
+-
+-#if (defined(_MSC_VER) && (_MSC_VER > 600)) && !defined __INTERIX
+-#  if defined(_WIN32_WCE)
+-#    define fdopen(fd,mode) NULL /* No fdopen() */
+-#    ifndef _PTRDIFF_T_DEFINED
+-       typedef int ptrdiff_t;
+-#      define _PTRDIFF_T_DEFINED
+-#    endif
+-#  else
+-#    define fdopen(fd,type)  _fdopen(fd,type)
+-#  endif
+-#endif
+-
+ #if defined(__BORLANDC__) && !defined(MSDOS)
+   #pragma warn -8004
+   #pragma warn -8008
+   #pragma warn -8066
+ #endif
+
+ /* provide prototypes for these when building zlib without LFS */
+ #if !defined(_WIN32) && \
+     (!defined(_LARGEFILE64_SOURCE) || _LFS64_LARGEFILE-0 == 0)
+     ZEXTERN uLong ZEXPORT adler32_combine64 OF((uLong, uLong, z_off_t));
